@@ -1,0 +1,7 @@
+seed_parquet=none
+label=fix-2026-11-29/clean-burst-after rate_flag=0 featurizer=features/featurizer.py workload=data/challenges/b1_long_ticks.jsonl lines=15640
+started_utc=2026-11-29T20:02:44Z
+Apple M4 Pro
+8c3df2c55e69c62cd4d0d0d32db6635da43af250baae6d5280f472c4a684dbe8  features/featurizer.py
+replay_wall_s=1.409 replay_start_epoch=1795982574.540 replay_end_epoch=1795982575.949
+feature_rows_in_parquet=13050

@@ -1,0 +1,16 @@
+# Does everything downstream still read the changed featurizer's output? 2026-11-29T20:10:37Z
+features.parquet is a folder: True | part files: 522 | rows: 13050
+output of a live Kafka run with the changed featurizer is identical to the supplied featurizer's 13,050 rows (values and order): True
+
+## monitoring/drift_report.py reading the folder (reference = current = the folder; only checks it can be read)
+[drift_report] reference rows=13050, current rows=13050
+[drift_report] reference=data/processed/features.parquet
+[drift_report] current=data/processed/features.parquet
+[drift_report] saved report to /var/folders/ns/dx36j05x2553smy85tytxkvw0000gn/T//b1_readcheck_drift.html
+
+## models/train_baseline.py reading the folder (model.pkl backed up first and restored after, so B2/B3 keep the same model)
+b1b111ac50dfce855a9bd1d3b1427ebb215f53f04c754a20a25694905744db41  models/artifacts/model.pkl
+[train] baseline PR-AUC: 0.0916
+[train] logistic regression PR-AUC: 0.1093
+[train] saved scoring artifact to models/artifacts/model.pkl
+b1b111ac50dfce855a9bd1d3b1427ebb215f53f04c754a20a25694905744db41  models/artifacts/model.pkl

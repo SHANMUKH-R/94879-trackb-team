@@ -1,0 +1,46 @@
+== 1. Is the change uniform? (rows are paired: same timestamps in both files) ==
+timestamps identical row by row: True
+  price                  identical in both files: True
+  midprice               identical in both files: True
+  midprice_returns       identical in both files: True
+  order_book_imbalance   identical in both files: True
+  trade_intensity        identical in both files: True
+  spread_normalized ratio current/reference: min=4.000000 max=4.000000 rows within 1e-9 of 4.0: 653 of 653
+  reference implied bid-ask spread in dollars: median=0.0100 p95=0.0200 max=7.6200
+  current   implied bid-ask spread in dollars: median=0.0400 p95=0.0800 max=30.4800
+
+== 2. How far does it move the model's inputs and outputs? ==
+  model coefficients (per training standard deviation): {'midprice_returns': 0.203, 'spread_normalized': -0.953, 'order_book_imbalance': -0.784, 'trade_intensity': -0.538}
+  spread shift measured in training standard deviations (8.64e-06): median=0.034 p95=0.068 max=26.1
+  per-row score change (current - reference): median=-0.00354 mean=-0.00670 largest drop=-0.4486 largest rise=-0.0000
+  rows whose score moved by more than 0.05: 6 of 653
+  spike flag (score >= 0.5): reference 114 rows, current 111 rows, flipped 3 rows (3 spike->no spike, 0 no spike->spike)
+  mean |score change| on the 5% widest-spread rows: 0.0521; on all other rows: 0.0043
+  flipped rows (reference spread, score before -> after):
+    row  58 spread=9.83e-08 score 0.502 -> 0.494
+    row  77 spread=6.2e-06 score 0.523 -> 0.123
+    row  78 spread=6.2e-06 score 0.625 -> 0.176
+
+== 3. Can quality be measured? Proxy labels from the kit's own rule ==
+  label_spikes(): a row is a 'spike' if the volatility of the NEXT 20 ticks is in the top 10%.
+  It needs only midprice_returns, so the label for a row is known 20 ticks later (seconds, not days).
+  labels identical in both files: True (expected: midprice_returns did not change); positives=65 of 653
+  check that the model was trained on the start of this same recording: trade_intensity mean of reference rows 0-239 = 72.2042, training scaler mean = 72.2042
+  all 653 rows (first 240 were training data): positives=65/653 (chance level 0.100)
+      PR-AUC reference=0.1186  current=0.1191  difference=+0.0005  (paired bootstrap 95% interval -0.0006 to +0.0021)
+  rows 240+ only (not used to fit the model): positives=39/413 (chance level 0.094)
+      PR-AUC reference=0.0924  current=0.0909  difference=-0.0015  (paired bootstrap 95% interval -0.0048 to +0.0002)
+  CAUTION: this is a proxy label on 653 rows from one 5-minute recording, scored by a model fitted on 240 rows.
+  It can show 'no large drop was detected here'. It cannot prove quality is unchanged in production.
+
+== 4. Would monitoring have alerted? ==
+  Supplied rule (Evidently DataDriftPreset, dataset drift when >= 50% of columns drift): 1 of 4 columns = 25% -> NO dataset-level alert.
+  Per-feature rule (alert when ANY model input drifts): spread_normalized drifted (K-S p = 0) -> ALERT.
+  spread_normalized carries the largest model weight (-0.953), so the supplied rule stays silent on the most influential input.
+
+== 5. Cross-check against the training run (added after review) ==
+  Same split as models/train_baseline.py: labels from rows 0-399 only, test slice rows 320-399 (18 spikes of 80).
+  PR-AUC on that slice = 0.2549  (training log reported 0.2549)
+  Spike threshold: 6.01e-05 from the first 400 rows vs 5.53e-05 from all 653 rows (section 3 uses the 653-row threshold).
+  400-row threshold applied to rows 240-652: positives=18/413 (chance 0.044); PR-AUC reference=0.0409 current=0.0396
+  same threshold, rows 400-652 only (never seen in train, validation or test): positives=0/253 (chance 0.000); PR-AUC reference=0.0000 current=0.0000

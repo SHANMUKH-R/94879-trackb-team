@@ -1,0 +1,24 @@
+--- 19:48:09Z
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID       
+featurizer_group ticks.raw       0          -               0               -               rdkafka-9b464414-3
+--- 19:48:22Z
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID       
+featurizer_group ticks.raw       0          1913            5500            3587            rdkafka-9b464414-3
+--- 19:48:35Z
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID       
+featurizer_group ticks.raw       0          4852            10849           5997            rdkafka-9b464414-3
+--- 19:48:48Z
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID       
+featurizer_group ticks.raw       0          6794            15640           8846            rdkafka-9b464414-3
+--- 19:49:02Z
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID       
+featurizer_group ticks.raw       0          9758            15640           5882            rdkafka-9b464414-3
+--- 19:49:15Z
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID       
+featurizer_group ticks.raw       0          12666           15640           2974            rdkafka-9b464414-3
+--- 19:49:28Z
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID       
+featurizer_group ticks.raw       0          14608           15640           1032            rdkafka-9b464414-3
+--- final 19:49:50Z
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID       
+featurizer_group ticks.raw       0          15640           15640           0               rdkafka-9b464414-3

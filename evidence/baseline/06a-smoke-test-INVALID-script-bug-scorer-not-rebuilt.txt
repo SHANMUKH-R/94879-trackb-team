@@ -1,0 +1,29 @@
+### smoke test 2026-11-19T02:18:07Z
+
+## 1. containers
+(eval):1: no such file or directory: docker compose -f docker/compose.yaml
+
+## 2. kafka reachable
+(eval):1: no such file or directory: docker compose -f docker/compose.yaml
+exit=
+
+## 3. event flow
+[replay] done. sent 782 messages total to topic 'ticks.raw'
+[featurizer] produced 50 feature rows (flushed 25 to parquet)
+[featurizer] reached max_messages=50, exiting
+
+## 4. mlflow
+MLflow OK
+
+## 5. scorer
+GET /health ->
+{"model_loaded":false,"status":"ok"}
+  [http 200]
+POST /score ->
+{"error":"model not loaded"}
+  [http 503]
+
+## scorer log (tail)
+
+## featurizer_group offsets (idle, after runs)
+(eval):1: no such file or directory: docker compose -f docker/compose.yaml

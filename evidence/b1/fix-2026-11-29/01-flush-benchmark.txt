@@ -1,0 +1,18 @@
+== Time for one 25-row flush, by rows of history already on disk (median of N flushes) ==
+  history rows |   supplied flush |    changed flush
+             0 |     1.39 ms (N=12) |     0.53 ms (N=60)
+        13,050 |     3.96 ms (N=12) |     0.53 ms (N=60)
+       652,500 |    76.20 ms (N=12) |     0.56 ms (N=60)
+     1,305,000 |   153.47 ms (N=12) |     0.55 ms (N=60)
+
+== Correctness of the changed flush ==
+clean start: 522 part files, 13050 rows; identical to the supplied featurizer's output (values, order, column types): True
+with a half-written temp file left by a killed flush: still reads 13050 rows
+TRADEOFF, read time for the same 13,050 rows: 522 part files = 42 ms; one file = 2 ms
+aged start: 1318050 rows = 1305000 history + 13050 new; history preserved first and unchanged: True; new rows identical and in order: True
+
+== TRADEOFF: many small files. Read time as part files accumulate (25 rows each) ==
+    522 part files,   13050 rows: read      42 ms,    3.3 MB on disk
+   2088 part files,   52200 rows: read     187 ms,   13.2 MB on disk
+   5220 part files,  130500 rows: read     428 ms,   33.1 MB on disk
+  for comparison, one file with 1,305,000 rows: 3.6 MB on disk

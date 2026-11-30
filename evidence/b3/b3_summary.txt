@@ -1,0 +1,40 @@
+reference: data/challenges/b3_reference_features.csv  rows=653  columns=['timestamp', 'price', 'midprice', 'midprice_returns', 'spread_normalized', 'order_book_imbalance', 'trade_intensity']
+current:   data/challenges/b3_current_features.csv  rows=653  columns=['timestamp', 'price', 'midprice', 'midprice_returns', 'spread_normalized', 'order_book_imbalance', 'trade_intensity']
+reference time span: 2025-11-12T17:07:45.152707374Z -> 2025-11-12T17:12:53.565603505Z   NaNs in features: 0
+current   time span: 2025-11-12T17:07:45.152707374Z -> 2025-11-12T17:12:53.565603505Z   NaNs in features: 0
+label / ground-truth column present: False
+
+== Evidently DataDriftPreset (same preset as monitoring/drift_report.py) ==
+  DriftedColumnsCount(drift_share=0.5): {'count': 1.0, 'share': 0.25}
+  ValueDrift(column=midprice_returns,method=K-S p_value,threshold=0.05): 1.0
+  ValueDrift(column=spread_normalized,method=K-S p_value,threshold=0.05): 0.0
+  ValueDrift(column=order_book_imbalance,method=K-S p_value,threshold=0.05): 1.0
+  ValueDrift(column=trade_intensity,method=K-S p_value,threshold=0.05): 1.0
+
+== Summary statistics, reference vs current ==
+
+midprice_returns
+  reference mean=-1.04776e-06 std=4.72825e-05 p5=-4.55418e-05 median=0 p95=4.56713e-05 min=-0.000864593 max=0.000257018
+  current   mean=-1.04776e-06 std=4.72825e-05 p5=-4.55418e-05 median=0 p95=4.56713e-05 min=-0.000864593 max=0.000257018
+  median ratio current/reference = nan   KS stat=0.000 p=1
+
+spread_normalized
+  reference mean=1.03638e-06 std=6.07771e-06 p5=9.83497e-08 median=9.84116e-08 p95=1.9689e-07 min=9.83379e-08 max=7.50265e-05
+  current   mean=4.14551e-06 std=2.43108e-05 p5=3.93399e-07 median=3.93647e-07 p95=7.87559e-07 min=3.93351e-07 max=0.000300106
+  median ratio current/reference = 4   KS stat=0.956 p=0
+
+order_book_imbalance
+  reference mean=-0.290545 std=0.767323 p5=-0.99983 median=-0.601329 p95=0.999566 min=-0.999985 max=0.999957
+  current   mean=-0.290545 std=0.767323 p5=-0.99983 median=-0.601329 p95=0.999566 min=-0.999985 max=0.999957
+  median ratio current/reference = 1   KS stat=0.000 p=1
+
+trade_intensity
+  reference mean=206.832 std=112.382 p5=17 median=237 p95=326 min=1 max=333
+  current   mean=206.832 std=112.382 p5=17 median=237 p95=326 min=1 max=333
+  median ratio current/reference = 1   KS stat=0.000 p=1
+
+== Scorer model output on both datasets (prediction distribution; NOT accuracy) ==
+  reference mean score=0.2257 median=0.1214 p95=0.6870 share flagged spike (>=0.5)=0.175
+  current   mean score=0.2190 median=0.1177 p95=0.6799 share flagged spike (>=0.5)=0.170
+  training scaler means: {'midprice_returns': -2.09082e-06, 'spread_normalized': 1.4561e-06, 'order_book_imbalance': -0.161458, 'trade_intensity': 72.2042}
+  training scaler stds:  {'midprice_returns': 6.61747e-05, 'spread_normalized': 8.63563e-06, 'order_book_imbalance': 0.829011, 'trade_intensity': 49.6732}

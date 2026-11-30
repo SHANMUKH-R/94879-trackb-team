@@ -1,0 +1,9 @@
+--- 20:00:27Z
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID       
+featurizer_group ticks.raw       0          -               0               -               rdkafka-dbeec2cd-0
+--- 20:00:40Z
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID       
+featurizer_group ticks.raw       0          4100            5478            1378            rdkafka-dbeec2cd-0
+--- final 20:01:19Z
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID       
+featurizer_group ticks.raw       0          15640           15640           0               rdkafka-dbeec2cd-0

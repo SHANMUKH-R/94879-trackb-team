@@ -1,0 +1,75 @@
+##### B2 evidence, 2026-11-19T21:06:18Z
+
+===== 1. BEFORE: base configuration
+-- docker compose ps
+NAME      STATUS
+scorer    Up 41 seconds (healthy)
+-- docker inspect health
+state=running health=healthy restarts=0
+-- GET /health
+{"model_loaded":true,"status":"ok"}
+   [http 200]
+-- POST /score
+{"score":6.514147292084253e-09,"spike":false}
+   [http 200]
+-- effective MODEL_PATH
+MODEL_PATH=/app/models/artifacts/model.pkl
+
+===== 2. APPLY broken override (docker/compose.b2-broken.yaml)
+apply exit=0
+waiting for the healthcheck to report (start_period 10s, interval 10s)...
+
+===== 3. SYMPTOM under broken config
+-- docker compose ps
+NAME      STATUS
+scorer    Up 6 seconds (healthy)
+-- docker inspect health
+state=running health=healthy restarts=0
+-- GET /health
+{"model_loaded":false,"status":"ok"}
+   [http 200]
+-- POST /score
+{"error":"model not loaded"}
+   [http 503]
+-- effective MODEL_PATH
+MODEL_PATH=/app/models/artifacts/model-b2-missing.pkl
+-- files actually present in the mounted artifacts dir
+total 8
+drwxr-xr-x 3 appuser appuser   96 Nov 19 02:17 .
+drwxr-xr-x 3 root    root    4096 Nov 19 21:06 ..
+-rw-r--r-- 1 appuser appuser 1385 Nov 19 02:17 model.pkl
+-- scorer logs (score_service lines)
+[score_service] WARNING: no model found at /app/models/artifacts/model-b2-missing.pkl. Run models/train_baseline.py first. Starting anyway (health check will report model_loaded=false).
+ * Serving Flask app 'score_service'
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+-- what the container healthcheck runs
+["CMD-SHELL","python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+-- last healthcheck result recorded by Docker
+exit=0 output=""
+
+===== 4. Does a RESTART fix it? (same broken config)
+-- docker compose ps
+NAME      STATUS
+scorer    Up 6 seconds (healthy)
+-- docker inspect health
+state=running health=healthy restarts=0
+-- GET /health
+{"model_loaded":false,"status":"ok"}
+   [http 200]
+-- POST /score
+{"error":"model not loaded"}
+   [http 503]
+
+===== 5. RESTORE base configuration (documented command)
+restore exit=0
+-- docker compose ps
+NAME      STATUS
+scorer    Up 5 seconds (healthy)
+-- docker inspect health
+state=running health=healthy restarts=0
+-- GET /health
+{"model_loaded":true,"status":"ok"}
+   [http 200]
+-- POST /score
+{"score":6.514147292084253e-09,"spike":false}
+   [http 200]

@@ -1,0 +1,7 @@
+seed_parquet=experiments/seeds/aged_1305000.parquet
+label=fix-2026-11-29/aged1305k-rate500-before-2 rate_flag=500 featurizer=experiments/kit_original/featurizer.py workload=data/challenges/b1_long_ticks.jsonl lines=15640
+started_utc=2026-11-29T19:51:50Z
+Apple M4 Pro
+366f6e052ca5e0d19c2349beb0b20b9fcc3a75c23bc28e47db89beeaf6890ced  experiments/kit_original/featurizer.py
+replay_wall_s=39.129 replay_start_epoch=1795981921.034 replay_end_epoch=1795981960.163
+feature_rows_in_parquet=1318050

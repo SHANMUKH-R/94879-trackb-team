@@ -1,0 +1,144 @@
+diff -ru -x venv -x evidence -x data -x experiments -x artifacts -x reports -x .env -x __pycache__ -x CHANGES.md -x CHANGES.patch -x .DS_Store 94879-trackb-starter-kit/docker/compose.yaml trackb-work/docker/compose.yaml
+--- 94879-trackb-starter-kit/docker/compose.yaml	2026-10-20 17:37:56
++++ trackb-work/docker/compose.yaml	2026-11-29 14:43:22
+@@ -71,7 +71,10 @@
+       broker:
+         condition: service_healthy
+     healthcheck:
+-      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
++      # TEAM CHANGE (B2): probe readiness (/ready: 200 only when the model is loaded and a
++      # self-test score succeeded) instead of liveness (/health: 200 whenever the process answers).
++      # urlopen raises on a 503, so the probe exits non-zero and Docker marks the scorer unhealthy.
++      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')\""]
+       interval: 10s
+       timeout: 5s
+       retries: 5
+diff -ru -x venv -x evidence -x data -x experiments -x artifacts -x reports -x .env -x __pycache__ -x CHANGES.md -x CHANGES.patch -x .DS_Store 94879-trackb-starter-kit/features/featurizer.py trackb-work/features/featurizer.py
+--- 94879-trackb-starter-kit/features/featurizer.py	2026-10-20 17:37:56
++++ trackb-work/features/featurizer.py	2026-11-29 14:46:44
+@@ -11,6 +11,7 @@
+ import argparse
+ import json
+ import os
++import time  # TEAM CHANGE (B1): part-file names
+ from collections import deque
+ from datetime import datetime, timedelta, timezone
+ 
+@@ -164,11 +165,29 @@
+ 
+ 
+ def _append_parquet(rows, path):
+-    new_df = pd.DataFrame(rows)
+-    if os.path.exists(path):
+-        existing = pd.read_parquet(path)
+-        new_df = pd.concat([existing, new_df], ignore_index=True)
+-    new_df.to_parquet(path, engine="pyarrow", index=False)
++    """TEAM CHANGE (B1): append-only flush.
++
++    The supplied version re-read the whole history file and rewrote it on every
++    flush, so one flush cost more the longer the featurizer had been running.
++    Now each flush writes ONLY the new rows, as one small part file inside a
++    folder at the same path. History is never read or rewritten, so the cost of
++    a flush no longer depends on how much history exists.
++
++    Readers are unchanged: pd.read_parquet("data/processed/features.parquet")
++    reads a folder of part files as one table, in file-name order.
++    """
++    if os.path.isfile(path):
++        # A single-file history written by the supplied version: keep it as the first part.
++        legacy = path + ".history-tmp"
++        os.replace(path, legacy)
++        os.makedirs(path)
++        os.replace(legacy, os.path.join(path, f"part-{0:020d}-history.parquet"))
++    os.makedirs(path, exist_ok=True)
++    # Nanosecond clock in the name keeps parts in write order across restarts.
++    name = f"part-{time.time_ns():020d}.parquet"
++    tmp = os.path.join(path, f".tmp-{name}")  # dot-files are ignored by Parquet readers
++    pd.DataFrame(rows).to_parquet(tmp, engine="pyarrow", index=False)
++    os.replace(tmp, os.path.join(path, name))  # readers only ever see complete parts
+ 
+ 
+ if __name__ == "__main__":
+diff -ru -x venv -x evidence -x data -x experiments -x artifacts -x reports -x .env -x __pycache__ -x CHANGES.md -x CHANGES.patch -x .DS_Store 94879-trackb-starter-kit/scoring/score_service.py trackb-work/scoring/score_service.py
+--- 94879-trackb-starter-kit/scoring/score_service.py	2026-10-20 17:37:56
++++ trackb-work/scoring/score_service.py	2026-11-29 14:43:22
+@@ -4,7 +4,9 @@
+ A minimal HTTP scoring service. Loads the pickled model produced by
+ models/train_baseline.py and exposes two endpoints:
+ 
+-  GET  /health          -> {"status": "ok", "model_loaded": bool}
++  GET  /health          -> {"status": "ok", "model_loaded": bool}   (liveness: the process answers)
++  GET  /ready           -> 200 {"ready": true} only when the service can score;
++                            503 {"ready": false, "reason": ...} otherwise   [TEAM CHANGE, B2]
+   POST /score           -> {"score": float, "spike": bool}
+                             body: {"midprice_returns": .., "spread_normalized": ..,
+                                     "order_book_imbalance": .., "trade_intensity": ..}
+@@ -23,6 +25,8 @@
+ 
+ app = Flask(__name__)
+ _state = {"model": None, "scaler": None}
++# TEAM CHANGE (B2): readiness is tracked separately from "the process is up".
++_ready = {"ok": False, "reason": "startup not finished"}
+ 
+ 
+ def load_model():
+@@ -33,11 +37,37 @@
+     print(f"[score_service] loaded model from {MODEL_PATH}")
+ 
+ 
++def self_test():
++    """TEAM CHANGE (B2): score one synthetic row, once, right after loading.
++
++    Proves the whole path load -> scale -> predict works, not just that a file
++    was opened. It runs at startup only, so the readiness probe itself stays a
++    cheap flag check and cannot slow down or overload the service.
++    """
++    x = pd.DataFrame([{c: 0.0 for c in FEATURE_COLUMNS}])
++    prob = float(_state["model"].predict_proba(_state["scaler"].transform(x))[0, 1])
++    if not 0.0 <= prob <= 1.0:
++        raise ValueError(f"self-test score out of range: {prob}")
++
++
+ @app.route("/health", methods=["GET"])
+ def health():
+     return jsonify({"status": "ok", "model_loaded": _state["model"] is not None})
+ 
+ 
++@app.route("/ready", methods=["GET"])
++def ready():
++    """TEAM CHANGE (B2): readiness. 200 only if a scoring request would work.
++
++    /health above is left exactly as supplied: it answers "is the process alive".
++    This endpoint answers "should traffic be sent here". The Compose healthcheck
++    now calls this one, so a scorer that cannot score is reported unhealthy.
++    """
++    if _ready["ok"]:
++        return jsonify({"ready": True, "model_path": MODEL_PATH})
++    return jsonify({"ready": False, "reason": _ready["reason"], "model_path": MODEL_PATH}), 503
++
++
+ @app.route("/score", methods=["POST"])
+ def score():
+     if _state["model"] is None:
+@@ -55,9 +85,18 @@
+ 
+ 
+ if __name__ == "__main__":
++    # TEAM CHANGE (B2): the supplied code caught FileNotFoundError, printed a
++    # warning and carried on with /health still answering 200. We keep the
++    # process up (a restart cannot fix a wrong path, and a live process can
++    # still be inspected), but record WHY it cannot score so /ready returns 503.
+     try:
+         load_model()
+-    except FileNotFoundError:
+-        print(f"[score_service] WARNING: no model found at {MODEL_PATH}. "
+-              f"Run models/train_baseline.py first. Starting anyway (health check will report model_loaded=false).")
++        self_test()
++        _ready.update(ok=True, reason=None)
++        print("[score_service] READY: model loaded and self-test score succeeded")
++    except Exception as exc:  # missing file, unreadable pickle, or a model that cannot predict
++        _state.update(model=None, scaler=None)
++        _ready.update(ok=False, reason=f"{type(exc).__name__}: {exc}")
++        print(f"[score_service] NOT READY: cannot score with MODEL_PATH={MODEL_PATH} "
++              f"({_ready['reason']}). /health stays 200 (process alive); /ready returns 503.")
+     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))

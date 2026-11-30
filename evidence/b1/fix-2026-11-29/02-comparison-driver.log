@@ -1,0 +1,51 @@
+===== aged before 1 (14:47:32)
+Apple M4 Pro
+366f6e052ca5e0d19c2349beb0b20b9fcc3a75c23bc28e47db89beeaf6890ced  experiments/kit_original/featurizer.py
+replay_wall_s=39.286 replay_start_epoch=1795981689.243 replay_end_epoch=1795981728.529
+feature_rows_in_parquet=1318050
+===== aged after 1 (14:49:52)
+Apple M4 Pro
+8c3df2c55e69c62cd4d0d0d32db6635da43af250baae6d5280f472c4a684dbe8  features/featurizer.py
+replay_wall_s=39.192 replay_start_epoch=1795981827.874 replay_end_epoch=1795981867.066
+feature_rows_in_parquet=1318050
+===== aged before 2 (14:51:25)
+Apple M4 Pro
+366f6e052ca5e0d19c2349beb0b20b9fcc3a75c23bc28e47db89beeaf6890ced  experiments/kit_original/featurizer.py
+replay_wall_s=39.129 replay_start_epoch=1795981921.034 replay_end_epoch=1795981960.163
+feature_rows_in_parquet=1318050
+===== aged after 2 (14:53:44)
+Apple M4 Pro
+8c3df2c55e69c62cd4d0d0d32db6635da43af250baae6d5280f472c4a684dbe8  features/featurizer.py
+replay_wall_s=39.336 replay_start_epoch=1795982059.507 replay_end_epoch=1795982098.843
+feature_rows_in_parquet=1318050
+===== clean before 1 (14:55:17)
+Apple M4 Pro
+366f6e052ca5e0d19c2349beb0b20b9fcc3a75c23bc28e47db89beeaf6890ced  experiments/kit_original/featurizer.py
+replay_wall_s=39.221 replay_start_epoch=1795982152.567 replay_end_epoch=1795982191.788
+feature_rows_in_parquet=13050
+===== clean after 1 (14:56:50)
+Apple M4 Pro
+8c3df2c55e69c62cd4d0d0d32db6635da43af250baae6d5280f472c4a684dbe8  features/featurizer.py
+replay_wall_s=39.073 replay_start_epoch=1795982245.587 replay_end_epoch=1795982284.660
+feature_rows_in_parquet=13050
+===== clean before 2 (14:58:19)
+Apple M4 Pro
+366f6e052ca5e0d19c2349beb0b20b9fcc3a75c23bc28e47db89beeaf6890ced  experiments/kit_original/featurizer.py
+replay_wall_s=39.184 replay_start_epoch=1795982334.528 replay_end_epoch=1795982373.712
+feature_rows_in_parquet=13050
+===== clean after 2 (14:59:52)
+Apple M4 Pro
+8c3df2c55e69c62cd4d0d0d32db6635da43af250baae6d5280f472c4a684dbe8  features/featurizer.py
+replay_wall_s=39.081 replay_start_epoch=1795982427.687 replay_end_epoch=1795982466.768
+feature_rows_in_parquet=13050
+===== burst before (15:01:21)
+Apple M4 Pro
+366f6e052ca5e0d19c2349beb0b20b9fcc3a75c23bc28e47db89beeaf6890ced  experiments/kit_original/featurizer.py
+replay_wall_s=1.411 replay_start_epoch=1795982516.682 replay_end_epoch=1795982518.093
+feature_rows_in_parquet=13050
+===== burst after (15:02:19)
+Apple M4 Pro
+8c3df2c55e69c62cd4d0d0d32db6635da43af250baae6d5280f472c4a684dbe8  features/featurizer.py
+replay_wall_s=1.409 replay_start_epoch=1795982574.540 replay_end_epoch=1795982575.949
+feature_rows_in_parquet=13050
+===== ALL RUNS DONE (15:03:17)

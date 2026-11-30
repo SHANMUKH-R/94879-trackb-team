@@ -1,0 +1,12 @@
+# local environment and secrets: never commit
+venv/
+.venv/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+
+# generated at run time (recreated by the featurizer / MLflow)
+data/processed/
+mlruns/
+mlartifacts/

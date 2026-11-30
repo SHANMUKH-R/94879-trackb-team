@@ -1,0 +1,36 @@
+### smoke test 2026-11-19T02:18:55Z
+
+## 1. containers
+NAME      SERVICE   STATUS
+broker    broker    Up 2 minutes (healthy)
+mlflow    mlflow    Up 2 minutes (healthy)
+scorer    scorer    Up 5 seconds (healthy)
+
+## 2. kafka reachable
+exit=0
+localhost:9092 (id: 1 rack: null isFenced: false) -> (
+
+## 3. event flow
+[replay] done. sent 782 messages total to topic 'ticks.raw'
+[featurizer] produced 50 feature rows (flushed 25 to parquet)
+[featurizer] reached max_messages=50, exiting
+
+## 4. mlflow
+MLflow OK
+
+## 5. scorer
+GET /health ->
+{"model_loaded":true,"status":"ok"}
+  [http 200]
+POST /score ->
+{"score":6.514147292084253e-09,"spike":false}
+  [http 200]
+
+## scorer log (score_service lines)
+scorer  | [score_service] loaded model from /app/models/artifacts/model.pkl
+scorer  |  * Serving Flask app 'score_service'
+
+## featurizer_group offsets (idle, after runs)
+Consumer group 'featurizer_group' has no active members.
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+featurizer_group ticks.raw       0          600             2346            1746            -               -               -

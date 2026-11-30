@@ -1,0 +1,58 @@
+# B2 capture  label=fix-2026-11-29/1-original-code-base-config  mode=base  utc=2026-11-29T19:41:06Z
+# code under test (sha256):
+d1a23756ca77cf71f56ae8282562060f007c722c96a6cea9c2330af629c0f2ed  scoring/score_service.py
+c49921abb487f00f33a5a0effbf8c2d05e99d6687e3e313e674c71cc296ee76a  docker/compose.yaml
+d12624971c0cfa4d0e2de419bcec5204a15e4429c139b8b3f03f068a4dea673e  docker/compose.b2-broken.yaml
+
+## 1. deploy (image is rebuilt so the container runs the code hashed above)
+ Container scorer  Recreate
+ Container scorer  Recreated
+ Container broker  Waiting
+ Container broker  Healthy
+ Container scorer  Starting
+ Container scorer  Started
+
+## 2. container state over time (docker inspect, every 5 s until healthy/unhealthy or 120 s)
+t=  0s  running health=starting failing_streak=0
+t=  5s  running health=healthy failing_streak=0
+
+## 3. docker compose ps
+NAME      IMAGE           COMMAND                  SERVICE   CREATED          STATUS                   PORTS
+scorer    docker-scorer   "python scoring/scor…"   scorer    17 seconds ago   Up 5 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+
+## 4. effective configuration
+MODEL_PATH in the container: /app/models/artifacts/model.pkl
+healthcheck command: ["CMD-SHELL","python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+files in /app/models/artifacts:
+total 8
+drwxr-xr-x 3 appuser appuser   96 Nov 19 02:17 .
+drwxr-xr-x 3 root    root    4096 Nov 29 19:42 ..
+-rw-r--r-- 1 appuser appuser 1385 Nov 19 02:17 model.pkl
+
+## 5. GET /health (liveness)
+{"model_loaded":true,"status":"ok"}
+
+HTTP 200
+
+## 6. GET /ready (readiness; does not exist in the unmodified kit)
+HTTP 404
+
+## 7. POST /score, a real scoring request
+request: {"midprice_returns": 0.0, "spread_normalized": 9.84e-08, "order_book_imbalance": -0.60, "trade_intensity": 237}
+{"score":0.1633328659247782,"spike":false}
+
+HTTP 200
+
+## 8. last health probes run by Docker (exit code 0 = pass)
+exit=0 
+
+## 9. scorer logs
+[score_service] loaded model from /app/models/artifacts/model.pkl
+ * Serving Flask app 'score_service'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8000
+ * Running on http://172.19.0.4:8000
+[33mPress CTRL+C to quit[0m
+192.168.65.1 - - [29/Nov/2026 19:42:48] "POST /score HTTP/1.1" 200 -

@@ -1,0 +1,61 @@
+{
+ "metrics": [
+  {
+   "id": "15e89f895b482f9b84ba7274ed18a106",
+   "metric_name": "DriftedColumnsCount(drift_share=0.5)",
+   "config": {
+    "type": "evidently:metric_v2:DriftedColumnsCount",
+    "drift_share": 0.5
+   },
+   "value": {
+    "count": 1.0,
+    "share": 0.25
+   }
+  },
+  {
+   "id": "d8ef45f523b859a0dab737973f78b641",
+   "metric_name": "ValueDrift(column=midprice_returns,method=K-S p_value,threshold=0.05)",
+   "config": {
+    "type": "evidently:metric_v2:ValueDrift",
+    "column": "midprice_returns",
+    "method": "K-S p_value",
+    "threshold": 0.05
+   },
+   "value": 1.0
+  },
+  {
+   "id": "25c4315bdd2d824e3014678eb05fb1a5",
+   "metric_name": "ValueDrift(column=spread_normalized,method=K-S p_value,threshold=0.05)",
+   "config": {
+    "type": "evidently:metric_v2:ValueDrift",
+    "column": "spread_normalized",
+    "method": "K-S p_value",
+    "threshold": 0.05
+   },
+   "value": 0.0
+  },
+  {
+   "id": "08f30bf512429e227a448b763ddaa522",
+   "metric_name": "ValueDrift(column=order_book_imbalance,method=K-S p_value,threshold=0.05)",
+   "config": {
+    "type": "evidently:metric_v2:ValueDrift",
+    "column": "order_book_imbalance",
+    "method": "K-S p_value",
+    "threshold": 0.05
+   },
+   "value": 1.0
+  },
+  {
+   "id": "91ed2b390a4bb8d95769c81adbb40dbb",
+   "metric_name": "ValueDrift(column=trade_intensity,method=K-S p_value,threshold=0.05)",
+   "config": {
+    "type": "evidently:metric_v2:ValueDrift",
+    "column": "trade_intensity",
+    "method": "K-S p_value",
+    "threshold": 0.05
+   },
+   "value": 1.0
+  }
+ ],
+ "tests": []
+}

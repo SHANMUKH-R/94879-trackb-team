@@ -1,0 +1,6 @@
+label=calib-burst-rate0 rate_flag=0 featurizer=features/featurizer.py workload=data/challenges/b1_long_ticks.jsonl lines=15640
+started_utc=2026-11-19T21:10:19Z
+Apple M4 Pro
+366f6e052ca5e0d19c2349beb0b20b9fcc3a75c23bc28e47db89beeaf6890ced  features/featurizer.py
+replay_wall_s=1.410 replay_start_epoch=1795122629.734 replay_end_epoch=1795122631.144
+feature_rows_in_parquet=13050

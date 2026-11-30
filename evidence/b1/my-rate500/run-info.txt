@@ -1,0 +1,7 @@
+seed_parquet=none
+label=my-rate500 rate_flag=500 featurizer=features/featurizer.py workload=data/challenges/b1_long_ticks.jsonl lines=15640
+started_utc=2026-11-19T21:31:47Z
+Apple M4 Pro
+366f6e052ca5e0d19c2349beb0b20b9fcc3a75c23bc28e47db89beeaf6890ced  features/featurizer.py
+replay_wall_s=39.154 replay_start_epoch=1795123917.166 replay_end_epoch=1795123956.320
+feature_rows_in_parquet=13050

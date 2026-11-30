@@ -1,0 +1,15 @@
+cProfile of the UNMODIFIED featurizer draining a preloaded topic (13,050 feature rows). total profiled time = 6.07s
+
+  cum s  % total   calls  self s  function (file)
+   5.65    93.1%       1    0.06  run_featurizer (features/featurizer.py)
+   3.19    52.5%   15632    0.00  poll (quixstreams/kafka/consumer.py)
+   1.93    31.9%     522    0.00  _append_parquet (features/featurizer.py)
+   1.10    18.1%     522    0.00  to_parquet (pandas/core/frame.py)
+   1.10    18.1%     522    0.00  to_parquet (pandas/io/parquet.py)
+   0.72    11.8%    2991    0.01  _find_and_load (<frozen importlib._bootstrap>)
+   0.65    10.6%     521    0.00  read_parquet (pandas/io/parquet.py)
+   0.09     1.5%   15629    0.02  parse_ticker_message (features/featurizer.py)
+   0.08     1.4%     521    0.00  concat (pandas/core/reshape/concat.py)
+   0.07     1.1%   16170    0.01  loads (n-3.12.14-macos-aarch64-none/lib/python3.12/json/__init__.py)
+   0.04     0.6%    1581    0.00  import_module (2.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py)
+   0.02     0.4%   13050    0.01  produce (quixstreams/kafka/producer.py)

@@ -1,0 +1,20 @@
+/Users/shanmukh/Documents/Excelling_CMU/semester_1/Operationalizing AI/team-project/trackb-work/venv/lib/python3.12/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[featurizer] listening on ticks.raw -> ticks.features
+[featurizer] produced 25 feature rows (flushed 25 to parquet)
+[featurizer] produced 50 feature rows (flushed 25 to parquet)
+[featurizer] produced 75 feature rows (flushed 25 to parquet)
+[featurizer] produced 100 feature rows (flushed 25 to parquet)
+[featurizer] produced 125 feature rows (flushed 25 to parquet)
+[featurizer] produced 150 feature rows (flushed 25 to parquet)
+[featurizer] produced 175 feature rows (flushed 25 to parquet)
+[featurizer] produced 200 feature rows (flushed 25 to parquet)
+[featurizer] produced 225 feature rows (flushed 25 to parquet)
+[featurizer] produced 250 feature rows (flushed 25 to parquet)
+[featurizer] produced 275 feature rows (flushed 25 to parquet)
+[featurizer] produced 300 feature rows (flushed 25 to parquet)
+[featurizer] produced 325 feature rows (flushed 25 to parquet)
+[featurizer] produced 350 feature rows (flushed 25 to parquet)
+[featurizer] produced 375 feature rows (flushed 25 to parquet)
+[featurizer] produced 400 feature rows (flushed 25 to parquet)
+[featurizer] reached max_messages=400, exiting

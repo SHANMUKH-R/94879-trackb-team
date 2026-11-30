@@ -1,0 +1,25 @@
+Workload: data/challenges/b1_long_ticks.jsonl (15,640 raw messages -> 13,050 feature rows). One row per run.
+lag = LOG-END-OFFSET minus the group's committed CURRENT-OFFSET, sampled every second while the stream runs and drains.
+
+run                        | featurizer | history rows | arrival msg/s | lag samples | peak lag | lag trend msg/s | lag after 1st commit | lag after last commit | lag at replay end | s to drain | CPU % | ms per 25 rows | rows at end
+aged1305k-rate500-after-1  | changed    |    1,305,000 |           399 |          38 |    1,947 |              -1 |                  204 |                   235 |             1,420 |          2 |     8 |             74 |   1,318,050
+aged1305k-rate500-after-2  | changed    |    1,305,000 |           398 |          39 |    1,936 |              +1 |                  213 |                   244 |             1,494 |          1 |     9 |             74 |   1,318,050
+aged1305k-rate500-before-1 | supplied   |    1,305,000 |           398 |          39 |    8,846 |            +204 |                1,815 |                 7,601 |             8,846 |         46 |    97 |            152 |   1,318,050
+aged1305k-rate500-before-2 | supplied   |    1,305,000 |           400 |          38 |    8,876 |            +208 |                1,539 |                 7,703 |             8,876 |         47 |    96 |            151 |   1,318,050
+clean-burst-after          | changed    |            0 |         11100 |           1 |   15,640 |            +nan |                  nan |                   nan |            15,640 |          4 |    33 |              1 |      13,050
+clean-burst-before         | supplied   |            0 |         11084 |           1 |   15,640 |            +nan |                  nan |                   nan |            15,640 |          4 |   102 |              3 |      13,050
+clean-rate500-after-3      | changed    |            0 |           348 |          44 |    1,696 |              +3 |                  216 |                   288 |             1,551 |          1 |     9 |             85 |      13,050
+clean-rate500-after-4      | changed    |            0 |           348 |          44 |    1,702 |              +3 |                  223 |                   271 |             1,555 |          1 |    10 |             85 |      13,050
+clean-rate500-after-5      | changed    |            0 |           347 |          44 |    1,623 |              +2 |                  104 |                   157 |             1,461 |          1 |    10 |             85 |      13,050
+clean-rate500-before-1     | supplied   |            0 |           399 |          39 |    1,930 |              +1 |                  242 |                   268 |             1,479 |          1 |    16 |             74 |      13,050
+clean-rate500-before-2     | supplied   |            0 |           399 |          38 |    1,939 |              -0 |                  221 |                   253 |             1,456 |          2 |    15 |             74 |      13,050
+clean-rate500-before-3     | supplied   |            0 |           345 |          44 |    1,669 |              +1 |                  112 |                   155 |             1,538 |          1 |    16 |             86 |      13,050
+
+How to read it
+- lag trend: straight-line fit of lag against time while messages were arriving. Near 0 = keeping up; clearly positive = falling behind.
+- lag after 1st / last commit: the low points of the sawtooth. Commits land about every 5 s, so lag between commits is partly bookkeeping delay.
+- ms per 25 rows: median time between two flushes. About 75 ms means the featurizer was WAITING for data (25 rows / 333 rows per s); more means it was the limit.
+
+Capacity runs (whole workload sent at once; featurizer output rate from its own log)
+- clean-burst-after (changed): 31,012 feature rows/s overall; first quarter 28,290 rows/s, last quarter 32,908 rows/s
+- clean-burst-before (supplied): 8,496 feature rows/s overall; first quarter 11,396 rows/s, last quarter 6,568 rows/s

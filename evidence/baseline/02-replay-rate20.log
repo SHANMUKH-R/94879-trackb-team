@@ -1,0 +1,12 @@
+/Users/shanmukh/Documents/Excelling_CMU/semester_1/Operationalizing AI/team-project/trackb-work/venv/lib/python3.12/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-18 21:16:59,674] [WARNING] [quixstreams] : GETPID [rdkafka#producer-1] [thrd:main]: Failed to acquire idempotence PID from broker localhost:9092/1: Broker: Coordinator load in progress: retrying
+[replay] loaded 782 recorded messages from data/sample/sample_ticks.jsonl
+[replay] sent 100 messages (rate=20.0/s)
+[replay] sent 200 messages (rate=20.0/s)
+[replay] sent 300 messages (rate=20.0/s)
+[replay] sent 400 messages (rate=20.0/s)
+[replay] sent 500 messages (rate=20.0/s)
+[replay] sent 600 messages (rate=20.0/s)
+[replay] sent 700 messages (rate=20.0/s)
+[replay] done. sent 782 messages total to topic 'ticks.raw'

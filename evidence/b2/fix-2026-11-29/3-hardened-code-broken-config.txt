@@ -1,0 +1,74 @@
+# B2 capture  label=fix-2026-11-29/3-hardened-code-broken-config  mode=broken  utc=2026-11-29T19:43:26Z
+# code under test (sha256):
+44db5f1ade8e49c24e54f3cd12d709cc35ba1a72fd6ef62c8790a040d2bf6b44  scoring/score_service.py
+7c915d2c6e3c9595320745f1ea03c29abb7b87f6636ac81aa74c2f94d211579b  docker/compose.yaml
+d12624971c0cfa4d0e2de419bcec5204a15e4429c139b8b3f03f068a4dea673e  docker/compose.b2-broken.yaml
+
+## 1. deploy (image is rebuilt so the container runs the code hashed above)
+ Container scorer  Recreate
+ Container scorer  Recreated
+ Container broker  Waiting
+ Container broker  Healthy
+ Container scorer  Starting
+ Container scorer  Started
+
+## 2. container state over time (docker inspect, every 5 s until healthy/unhealthy or 120 s)
+t=  0s  running health=starting failing_streak=0
+t=  5s  running health=starting failing_streak=0
+t= 10s  running health=starting failing_streak=0
+t= 15s  running health=starting failing_streak=1
+t= 20s  running health=starting failing_streak=1
+t= 25s  running health=starting failing_streak=2
+t= 30s  running health=starting failing_streak=2
+t= 35s  running health=starting failing_streak=3
+t= 40s  running health=starting failing_streak=3
+t= 45s  running health=starting failing_streak=4
+t= 50s  running health=starting failing_streak=4
+t= 55s  running health=unhealthy failing_streak=5
+
+## 3. docker compose ps
+NAME      IMAGE           COMMAND                  SERVICE   CREATED              STATUS                      PORTS
+scorer    docker-scorer   "python scoring/scor…"   scorer    About a minute ago   Up 55 seconds (unhealthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+
+## 4. effective configuration
+MODEL_PATH in the container: /app/models/artifacts/model-b2-missing.pkl
+healthcheck command: ["CMD-SHELL","python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')\""]
+files in /app/models/artifacts:
+total 8
+drwxr-xr-x 3 appuser appuser   96 Nov 19 02:17 .
+drwxr-xr-x 3 root    root    4096 Nov 29 19:43 ..
+-rw-r--r-- 1 appuser appuser 1385 Nov 19 02:17 model.pkl
+
+## 5. GET /health (liveness)
+{"model_loaded":false,"status":"ok"}
+
+HTTP 200
+
+## 6. GET /ready (readiness; does not exist in the unmodified kit)
+{"model_path":"/app/models/artifacts/model-b2-missing.pkl","ready":false,"reason":"FileNotFoundError: [Errno 2] No such file or directory: '/app/models/artifacts/model-b2-missing.pkl'"}
+HTTP 503
+
+## 7. POST /score, a real scoring request
+request: {"midprice_returns": 0.0, "spread_normalized": 9.84e-08, "order_book_imbalance": -0.60, "trade_intensity": 237}
+{"error":"model not loaded"}
+
+HTTP 503
+
+## 8. last health probes run by Docker (exit code 0 = pass)
+exit=1 Traceback (most recent call last):
+    response = self.parent.error(
+  File "/usr/local/lib/python3.11/urllib/request.py", line 563, in error
+  File "/usr/local/lib/python3.11/urllib/request.py", line 643, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 503: SERVICE UNAVAILABLE
+
+## 9. scorer logs
+[score_service] NOT READY: cannot score with MODEL_PATH=/app/models/artifacts/model-b2-missing.pkl (FileNotFoundError: [Errno 2] No such file or directory: '/app/models/artifacts/model-b2-missing.pkl'). /health stays 200 (process alive); /ready returns 503.
+ * Serving Flask app 'score_service'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8000
+ * Running on http://172.19.0.4:8000
+[33mPress CTRL+C to quit[0m
+192.168.65.1 - - [29/Nov/2026 19:44:33] "[35m[1mPOST /score HTTP/1.1[0m" 503 -
