@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Three green lights</title>
+  <link rel="stylesheet" href="vendor/sesama-ui/src/styles/components.css">
+  <link rel="stylesheet" href="vendor/sesama-ui/src/styles/blocks.css">
+  <link rel="stylesheet" href="vendor/sesama-ui/src/styles/fonts.css">
+  <link rel="stylesheet" href="vendor/anatomy/iso.css">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="sui-root">
+  <div id="app"></div>
+  <script>
+    // ?capture=1 is used only to export the slides as images: it hides the navigation and lets a
+    // headless browser step the animations forward in virtual time.
+    if (new URLSearchParams(location.search).has('capture')) {
+      document.documentElement.classList.add('kd-capture');
+      window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 16);
+      window.cancelAnimationFrame = id => clearTimeout(id);
+    }
+  </script>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

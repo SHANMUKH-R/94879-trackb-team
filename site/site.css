@@ -1,0 +1,136 @@
+/* Page-level styles only. Shell, sidebar, cards and controls come from Sesama UI
+   (vendor/sesama-ui); nothing here restyles its components. */
+
+/* Surfaces as in the Sesama dashboard demo; one accent, maroon, reserved for our project. */
+:root, .sui-root {
+  --color-canvas: light-dark(#ededed, #0d0d0d);
+  --color-recessed: light-dark(#efefef, #242424);
+  --site-canvas-tint: light-dark(#e5e5e5, #2b2b2b);
+  --color-tint: var(--site-canvas-tint);
+  --color-brand: light-dark(#7b1e2e, #e58a97);
+  --color-brand-hover: light-dark(#93293b, #f0a3ae);
+  --color-brand-tint: light-dark(rgba(123, 30, 46, .06), rgba(229, 138, 151, .10));
+  --color-brand-line: light-dark(#d9b5bb, #6b3640);
+}
+:where(.sui-root) :where(.sx-shell-main, .sb-detail, .card, .ds-modal, .sx-popup) { --color-tint: var(--color-tint-subtle); }
+:where(.sui-root) :where(.sx-app-shell, .sb-sidebar, .card.variant-recessed) { --color-tint: var(--site-canvas-tint); }
+
+body { margin: 0; background: var(--color-canvas); }
+
+/* ---- header: who is speaking, and the position in the talk ---- */
+.kt-pager { display: flex; align-items: center; gap: 8px; }
+.kt-pager-count { color: var(--text-subtle); font-size: 12px; min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ---- text ---- */
+.kt-lede { max-width: 70ch; margin: 0; font-size: 14px; line-height: 22px; color: var(--text-default); }
+.kt-lede + .kt-lede { margin-top: 8px; }
+.kt-note { margin: 0; font-size: 12px; line-height: 16px; color: var(--text-subtle); max-width: 90ch; }
+.kt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.kt-chip { font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums; padding: 3px 10px; border-radius: 999px;
+  color: var(--color-brand); border: 1px solid var(--color-brand-line); background: var(--color-base); }
+.kt-cost { margin: 12px 0 0; font-size: 13px; line-height: 20px; color: var(--text-subtle); max-width: 70ch; }
+.kt-cost b { font-weight: 500; color: var(--text-default); }
+.kt-project .card, .kt-project > * { border-color: var(--color-brand-line); }
+.kt-project { border-radius: var(--radius-lg); background: var(--color-brand-tint); }
+.kt-project h2, .kt-project h3, .kt-project .sx-section-title { color: var(--color-brand); }
+.kt-kitchen, .kt-project { height: 100%; }
+.kt-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: 13px; line-height: 20px; }
+.kt-facts dt { color: var(--text-subtle); }
+.kt-facts dd { margin: 0; }
+.kt-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.kt-stack { display: grid; gap: 12px; }
+
+/* ---- start slide ---- */
+.kt-hero { display: grid; gap: 20px; padding: 28px 8px; }
+.kt-hero h2 { margin: 0; font-size: clamp(36px, 5vw, 64px); line-height: 1.04; font-weight: 600; letter-spacing: -0.02em; color: var(--text-default); text-wrap: balance; }
+.kt-hero p { margin: 0; font-size: 16px; line-height: 26px; color: var(--text-subtle); max-width: 60ch; }
+.kt-roles { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---- takeaways ---- */
+.kt-light { display: grid; gap: 8px; }
+.kt-light h3 { margin: 0; font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.kt-light .kt-said { margin: 0; color: var(--text-subtle); font-size: 13px; line-height: 20px; }
+.kt-light .kt-truth { margin: 0; color: var(--color-brand); font-weight: 500; font-size: 13px; line-height: 20px; }
+.kt-light .kt-do { margin: 4px 0 0; padding-top: 8px; border-top: 1px solid var(--color-hairline); font-size: 13px; line-height: 20px; }
+
+/* One look: grey and white, with maroon for our project. */
+:root { color-scheme: light; }
+
+.kt-eyebrow { margin: 0; font-size: 12px; line-height: 16px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-subtle); }
+.kt-bulb { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--text-subtle); background: var(--color-recessed); flex: none; }
+.kt-close { font-size: 16px; line-height: 26px; }
+.kt-course { display: grid; }
+
+/* ---- a slide with a figure: tabs on top, the figure, then the kitchen and our project beside it ---- */
+.kd-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.kd-panel:focus { outline: none; }
+
+/* ---- the anatomy figure, in our greys; its one lit tone is maroon ---- */
+.kd-fig.iso[data-theme="light"] {
+  --anatomy-card: var(--color-base, #fbfbfa); --anatomy-paper: var(--color-base, #fbfbfa);
+  --anatomy-lit: #7b1e2e; --anatomy-lit-top: #f9eef0; --anatomy-lit-shade: #ecd3d7; --anatomy-face: #f4e2e5;
+  --anatomy-mono: Inter, system-ui, sans-serif;
+}
+.kd-fig .iso-figure { margin: 0; }
+.kd-fig .iso-plate { border-radius: var(--radius-lg, 12px); box-shadow: 0 0 0 1px var(--color-hairline, #d6d6d6); padding: 44px 16px 40px; }
+.kd-fig .iso-legend { padding: 0 4px; font-size: 12px; line-height: 18px; }
+.kd-fig .iso-plate-corner[data-corner="readout"] { color: #7b1e2e; font-weight: 500; font-size: 12px; }
+.kd-on .iso-face-text { fill: #7b1e2e; font-weight: 600; }
+.kd-ink .iso-face-text { fill: var(--anatomy-hi); font-weight: 600; }
+.kd-off .iso-face-text { fill: var(--anatomy-mid); font-weight: 600; }
+.kd-on .iso-dots circle { fill: #7b1e2e; }
+.kd-line-on { stroke: #7b1e2e !important; }
+@keyframes kd-pop { from { opacity: 0; } to { opacity: 1; } }
+.kd-pop { animation: kd-pop .6s cubic-bezier(.32, .72, 0, 1) both; }
+@media (prefers-reduced-motion: reduce) { .kd-pop { animation: none; } }
+
+/* ---- measured charts, in the same plate as the figures: greys for the kit, maroon for our fix ---- */
+.kd-chart text { font-family: Inter, system-ui, sans-serif; }
+.kd-chart .kd-tick { font-size: 12px; fill: var(--anatomy-text); font-variant-numeric: tabular-nums; }
+.kd-chart .kd-axis-title { font-size: 12.5px; fill: var(--anatomy-text); }
+.kd-chart .kd-legend { font-size: 12.5px; fill: var(--anatomy-strong); }
+.kd-chart .kd-note { font-size: 15px; font-weight: 600; fill: var(--anatomy-strong); }
+.kd-chart .kd-note-on { fill: #7b1e2e; }
+.kd-chart .kd-grid { fill: none; stroke: var(--anatomy-faint); stroke-width: 1; }
+.kd-chart .kd-axis { fill: none; stroke: var(--anatomy-mid); stroke-width: 1; }
+.kd-chart .kd-band { fill: var(--anatomy-shade-1); stroke: none; }
+.kd-chart .kd-s { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.kd-chart .kd-s-fresh { stroke: var(--anatomy-mid); stroke-width: 2.2; stroke-dasharray: 7 6; }
+.kd-chart .kd-s-orig { stroke: var(--anatomy-hi); stroke-width: 2.6; }
+.kd-chart .kd-s-fix { stroke: #7b1e2e; stroke-width: 3; }
+.kd-chart .kd-dot-orig { fill: var(--anatomy-hi); stroke: none; }
+.kd-chart .kd-dot-fix { fill: #7b1e2e; stroke: none; }
+.kd-chart [data-at] { transition: opacity .5s ease; }
+
+.kt-headline { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-default); text-wrap: balance; }
+.kt-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.kt-points li { font-size: 17px; line-height: 24px; font-weight: 600; color: var(--text-default); }
+.kt-rows-title { margin: 14px 0 6px; font-size: 11px; line-height: 16px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-subtle); }
+.kt-rows { display: grid; grid-template-columns: 1fr max-content; gap: 6px 16px; margin: 0 0 6px; font-size: 14px; line-height: 20px; }
+.kt-rows dt { color: var(--text-default); }
+.kt-rows dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--text-subtle); }
+.kt-rows dd b { color: var(--color-brand); font-weight: 600; }
+
+/* the view can rise with a tall pile, so the stage clips what leaves the frame */
+.kd-fig .iso-stage { overflow: hidden; }
+.kd-fig .iso-stage .iso-svg { overflow: hidden; }
+
+/* ---- the four numbers: lamps on the 'how busy' board, and the plain-name / code-name list ---- */
+.kd-lamp { fill: var(--anatomy-faint); stroke: var(--anatomy-lo); stroke-width: .4; transition: fill .2s ease; }
+.kd-lamp.on { fill: #7b1e2e; stroke: #7b1e2e; }
+.kt-terms { margin: 12px 0 0; display: grid; gap: 8px; }
+.kt-terms dt { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-default); }
+.kt-terms dt code { font: 500 11.5px/16px ui-monospace, 'SF Mono', Menlo, monospace; color: var(--color-brand); background: var(--color-base); border: 1px solid var(--color-brand-line); border-radius: 4px; padding: 1px 5px; margin-left: 4px; }
+.kt-terms dd { margin: 0; font-size: 13px; line-height: 19px; color: var(--text-subtle); }
+
+/* ---- exporting slides as images: the content only, no navigation ---- */
+.kd-capture [data-sui-workspace-sidebar], .kd-capture .sb-sidebar, .kd-capture .kt-pager, .kd-capture .kd-row .kt-note, .kd-capture .kt-hero .kt-note { display: none !important; }
+.kd-capture [data-sui-app-shell] { grid-template-columns: minmax(0, 1fr) !important; }
+.kd-capture .sb-main { margin: 0 !important; border-radius: 0 !important; }
+.kd-capture [data-sui-app-shell] { display: block !important; padding: 0 !important; }
+.kd-capture .sb-main { width: 100% !important; min-height: 100vh; box-shadow: none !important; }
+.kd-capture .kt-hero { padding: 150px 90px 0; gap: 32px; }
+.kd-capture .kt-hero h2 { font-size: 104px; }
+.kd-capture .kt-hero p { font-size: 26px; line-height: 40px; max-width: 46ch; }
+.kd-capture .kt-eyebrow { font-size: 16px; line-height: 24px; }
+.kd-capture .kt-roles .badge, .kd-capture .kt-roles > * { font-size: 18px; padding: 6px 14px; }
